@@ -256,7 +256,7 @@ class ServerService : Service() {
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
         // Scheduled module backups: only queues the job; it runs behind installs and updates. Stops with the server.
         scheduler.scheduleWithFixedDelay(::checkBackups, 45, BACKUP_CHECK_SECONDS, TimeUnit.SECONDS)
-        // Opt-in automatic updates (both off by default); stops with the service like the other schedules.
+        // Automatic updates (on until turned off in Settings); stops with the service like the other schedules.
         scheduler.scheduleWithFixedDelay(::autoUpdateTick, 90, 60, TimeUnit.SECONDS)
     }
 
@@ -505,6 +505,8 @@ class ServerService : Service() {
 
     /** True from starting the module update check for a due window until its result is used (scheduler thread only). */
     private var autoModulesChecking = false
+    /** The window day a wait was last logged for, so a reason that lasts is logged once. */
+    private var autoModulesDeferred: String? = null
 
     /** Once a minute: the daily automatic app update, then the automatic module update window. Failures are logged, never thrown. */
     private fun autoUpdateTick() {
@@ -518,13 +520,22 @@ class ServerService : Service() {
      * "Update modules automatically": inside the user's window, once per day, run the normal update
      * check and, if installed modules are outdated, the same "Update all" job the dashboard starts
      * ([updateAll], so it runs on [installer] with [Jobs] and the restart grouping of
-     * [SupervisorCore.updateRestartGroup]). It waits while a job runs or the server is stopped.
+     * [SupervisorCore.updateRestartGroup]). It waits while a job runs or the server is stopped, and while
+     * the phone is hot, low on battery or short of storage ([AutoUpdateCore.deferReason]).
      */
     private fun autoUpdateModules() {
         val cfg = Config(this)
         val day = AutoUpdateCore.dueDay(java.time.ZonedDateTime.now(), cfg.modulesAutoUpdate, cfg.modulesAutoLastDay)
         if (day == null) { autoModulesChecking = false; return }
         if (!running || Jobs.running) return
+        val device = Device(this)
+        val defer = AutoUpdateCore.deferReason(device.batteryPercent, device.charging, device.hot, device.storageFreeMb)
+        if (defer != null) {
+            autoModulesChecking = false
+            if (autoModulesDeferred != day.toString()) Jobs.line("Module auto-update: waiting, $defer")
+            autoModulesDeferred = day.toString()
+            return
+        }
         if (!autoModulesChecking) {
             AppUpdates.maybeCheckAsync(this, force = true)
             autoModulesChecking = true
@@ -534,11 +545,15 @@ class ServerService : Service() {
         cfg.modulesAutoLastDay = day.toString()
         val paths = Paths(this)
         val alpine = Alpine(this, paths)
-        val eligible = AppUpdates.eligibleApps(this, Apps(this, paths), alpine)
-        val ids = AppUpdatesCore.selectUpdateAllIds(
-            AutoUpdateCore.idsToUpdate(eligible.map { it.id to it.update.kind }, alpine.migrationPending()), null,
-        )
-        if (eligible.size > ids.size) Jobs.line("Module auto-update: skipped Alpine package updates until you confirm the Alpine upgrade in the dashboard")
+        val apps = Apps(this, paths)
+        val outdated = apps.installed().mapNotNull { app ->
+            AppUpdates.statusFor(this, apps, alpine, app)?.takeIf { it.eligible }
+                ?.let { AutoUpdateCore.Candidate(app.id, app.name, app.update.kind, it.installedVersion, it.availableVersion) }
+        }
+        val picked = AutoUpdateCore.select(outdated, alpine.migrationPending(), cfg.modulesAutoUpdate.major)
+        val ids = picked.ids
+        if (picked.needAlpine) Jobs.line("Module auto-update: skipped Alpine package updates until you confirm the Alpine upgrade in the dashboard")
+        for (c in picked.heldMajor) Jobs.line("Module auto-update: ${c.name} ${c.available} is a new major version (installed: ${c.installed}); press Update on its card when you're ready")
         if (ids.isEmpty()) {
             Jobs.line("Module auto-update: checked, nothing to update")
         } else {

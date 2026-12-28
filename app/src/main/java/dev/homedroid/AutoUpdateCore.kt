@@ -19,11 +19,20 @@ object AutoUpdateCore {
     const val MAX_HOURS = 6
     const val DEFAULT_START = "03:00"
     const val DEFAULT_HOURS = 2
+    /** Installs that never touched the switch update their modules by themselves; a saved choice always wins. */
+    const val DEFAULT_ENABLED = true
+    /** A new major version can change a module's data for good, so by default it waits for a tap on Update. */
+    const val DEFAULT_MAJOR = false
+    /** Below this, unplugged, an update could run the phone flat half way. */
+    const val MIN_BATTERY = 30
+    /** A new image is unpacked beside the old one before it replaces it. */
+    const val MIN_FREE_MB = 2048L
     val ALL_DAYS: Set<Int> = (1..7).toSet()
 
-    class Schedule(val enabled: Boolean, val startMinute: Int, val hours: Int, val days: Set<Int>) {
+    /** [major]: also install new major versions unattended (see [majorJump]). */
+    data class Schedule(val enabled: Boolean, val startMinute: Int, val hours: Int, val days: Set<Int>, val major: Boolean = DEFAULT_MAJOR) {
         fun toJson(): JSONObject = JSONObject().put("enabled", enabled).put("start", formatTime(startMinute))
-            .put("hours", hours).put("days", JSONArray(days.sorted()))
+            .put("hours", hours).put("days", JSONArray(days.sorted())).put("major", major)
     }
 
     /** "HH:MM" (24 hours) as minutes after midnight, or null. */
@@ -62,8 +71,12 @@ object AutoUpdateCore {
         var start = current.startMinute
         var hours = current.hours
         var days = current.days
+        var major = current.major
         if (body.has("enabled")) {
             enabled = body.opt("enabled") as? Boolean ?: return current to "Invalid automatic update preference"
+        }
+        if (body.has("major")) {
+            major = body.opt("major") as? Boolean ?: return current to "Invalid automatic update preference"
         }
         if (body.has("start")) {
             start = parseTime(body.opt("start") as? String) ?: return current to "Enter the start time as HH:MM, like 03:00"
@@ -75,7 +88,7 @@ object AutoUpdateCore {
         if (body.has("days")) {
             days = daysFromJson(body.opt("days")) ?: return current to "Choose at least one day"
         }
-        return Schedule(enabled, start, hours, days) to null
+        return Schedule(enabled, start, hours, days, major) to null
     }
 
     /**
@@ -96,11 +109,46 @@ object AutoUpdateCore {
         return null
     }
 
+    /** An outdated module, as the unattended update sees it. */
+    class Candidate(val id: String, val name: String, val kind: String, val installed: String?, val available: String?)
+
+    /** What an unattended run updates, and what it leaves for the user. */
+    class Selection(val ids: List<String>, val heldMajor: List<Candidate>, val needAlpine: Boolean)
+
+    private val MAJOR = Regex("[vV]?(\\d{1,5})(?:[.\\-+_].*)?")
+    /** 2026.12 and the like: the first number is a date, not a major version. */
+    private const val FIRST_YEAR = 1990
+
+    /** The major version in "v4.0.1", "10.11.4-r0" or "14-alpine"; null for a digest, a word or a calendar version. */
+    fun major(version: String?): Int? =
+        version?.trim()?.let { MAJOR.matchEntire(it) }?.groupValues?.get(1)?.toInt()?.takeIf { it < FIRST_YEAR }
+
+    /** True when both versions have a major number and the new one's is higher. Unknown versions are never a jump. */
+    fun majorJump(installed: String?, available: String?): Boolean {
+        val from = major(installed) ?: return false
+        val to = major(available) ?: return false
+        return to > from
+    }
+
     /**
-     * Modules to update: the eligible ones as (id, update kind), minus those that need a
-     * confirmation nobody is there to give (the Alpine branch migration) and user containers
-     * (`oci-remote`): a moved tag is new code from a third party, so the user starts that update.
+     * Picks what to update from the [outdated] modules. Left out:
+     * - user containers (`oci-remote`): a moved tag is new code from a third party, so the user starts that update;
+     * - `apk` modules while the Alpine branch migration waits for a confirmation nobody is there to give;
+     * - new major versions, unless [major] is on. Not for `apk` modules: `apk upgrade` moves every
+     *   package together, so one can't be held back, and an Alpine branch keeps its versions stable.
      */
-    fun idsToUpdate(eligible: List<Pair<String, String>>, alpineMigrationPending: Boolean): List<String> =
-        eligible.filter { (_, kind) -> kind != "oci-remote" && !AlpineBranchCore.confirmationRequired(alpineMigrationPending, listOf(kind), false) }.map { it.first }
+    fun select(outdated: List<Candidate>, alpineMigrationPending: Boolean, major: Boolean): Selection {
+        val own = outdated.filter { it.kind != "oci-remote" }
+        val (blocked, free) = own.partition { AlpineBranchCore.confirmationRequired(alpineMigrationPending, listOf(it.kind), false) }
+        val (held, go) = free.partition { !major && it.kind != "apk" && majorJump(it.installed, it.available) }
+        return Selection(go.map { it.id }, held, blocked.isNotEmpty())
+    }
+
+    /** Why this is a bad moment for an unattended update, or null. The window's next minute tries again. */
+    fun deferReason(batteryPercent: Int, charging: Boolean, hot: Boolean, freeMb: Long): String? = when {
+        hot -> "the phone is too hot"
+        !charging && batteryPercent in 0 until MIN_BATTERY -> "the battery is at $batteryPercent% and not charging"
+        freeMb in 0 until MIN_FREE_MB -> "only $freeMb MB of storage is free (needs $MIN_FREE_MB MB)"
+        else -> null
+    }
 }

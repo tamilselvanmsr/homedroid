@@ -155,6 +155,8 @@ class Supervisor internal constructor(
 
         @Volatile private var process: Process? = null
         @Volatile private var pgid = 0
+        /** The process group everything it runs started in; 0 while it isn't running. */
+        val group get() = pgid
         @Volatile private var record: LeftoversCore.Record? = null
         @Volatile private var stopping = false
         @Volatile private var restartRequested = false

@@ -112,7 +112,7 @@ class AppDef(
 /** The app directory: built-in catalog apps plus user-defined custom OCI containers. */
 class Apps(ctx: Context, private val paths: Paths) {
     private val appCtx: Context = ctx.applicationContext
-    val builtInCatalog: List<AppDef> = appCtx.assets.open("apps.json").bufferedReader().use { parse(it.readText()) }
+    val builtInCatalog: List<AppDef> get() = builtIn(appCtx)
     private val customApps = CustomApps(appCtx)
 
     /** Built-in catalog merged with current user-defined containers (re-read when custom-apps.json changes). */
@@ -185,6 +185,13 @@ class Apps(ctx: Context, private val paths: Paths) {
     }
 
     companion object {
+        @Volatile private var builtIn: List<AppDef>? = null
+
+        /** One parsed copy for the whole process: [Apps] is made in many places, some every minute, and the file only changes with the app. */
+        private fun builtIn(ctx: Context): List<AppDef> = builtIn ?: synchronized(this) {
+            builtIn ?: ctx.assets.open("apps.json").bufferedReader().use { parse(it.readText()) }.also { builtIn = it }
+        }
+
         fun parse(json: String): List<AppDef> {
             val arr = JSONArray(json)
             return (0 until arr.length()).map { i ->

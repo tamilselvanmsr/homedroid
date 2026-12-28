@@ -192,8 +192,8 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
       },
     },
     update: {state: 'idle', error: null, done: 0, total: 0, checkedAt: Math.floor(now() / 1000) - 1200,
-      // Opt-in automatic updates, off by default. androidAsks mimics Android still prompting for a silent install.
-      silentInstall: false, autoUpdate: false, androidAsks: false, modulesAuto: {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7]},
+      // Automatic updates, on until turned off; new major versions wait. androidAsks mimics Android still prompting for a silent install.
+      silentInstall: true, autoUpdate: true, androidAsks: false, modulesAuto: {enabled: true, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7], major: false},
       latest: {version: '0.9.5', published: '2026-11-20T10:12:00Z', apk: 'homedroid-0.9.5-arm64-v8a.apk', size: 18_912_331,
         notes: 'Faster file browser\nCluster: copy folders between phones\nAI: Gemma 4 E2B in the catalog\nFixes for Tailscale Funnel'}},
     version: VERSION,
@@ -538,6 +538,8 @@ function modules(p) {
   // Typical memory and CPU use, as Dashboard.kt adds it from assets/resources.json.
   const res = JSON.parse(fs.readFileSync(path.join(ASSETS, 'resources.json'), 'utf8'));
   for (const m of [...core, ...apps]) if (res[m.id]) m.resources = res[m.id];
+  // What running modules use now, as ModuleMemory.kt measures it; here a steady made-up figure.
+  for (const m of [...core, ...apps]) if (m.state === 'running') m.memoryMb = 24 + [...m.id].reduce((s, c) => s + c.charCodeAt(0), 0) % 300;
   return {core, apps, job: job(p), updateChecking: !!p.updateChecking, alpineMigration: alpineMigration(p)};
 }
 /** As AlpineBranchCore.bigJumps: the big package jumps worth naming, for installed modules only. */

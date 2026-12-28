@@ -348,6 +348,8 @@
     <string name="settings_app_auto_body">يثبّت إصدارًا جديدًا من Homedroid تلقائيًا. يتطلب الخيار أعلاه.</string>
     <string name="settings_modules_auto">تحديث الوحدات تلقائيًا</string>
     <string name="settings_modules_auto_body">مرة واحدة يوميًا، ضمن النافذة أدناه، إذا توفرت تحديثات</string>
+    <string name="settings_modules_major">تثبيت الإصدارات الرئيسية الجديدة أيضًا</string>
+    <string name="settings_modules_major_body">قد يغيّر الإصدار الرئيسي الجديد بيانات الوحدة نهائيًا. عند الإيقاف، ينتظر حتى تضغط على «تحديث».</string>
     <string name="settings_modules_window">نافذة التحديث</string>
     <string name="settings_modules_window_value">%1$s لمدة %2$d ساعة</string>
     <string name="settings_modules_window_sheet_body">تبدأ التحديثات بين هذين الوقتين فقط. تتوقف الخدمات مؤقتًا أثناء التحديث.</string>
@@ -682,7 +684,7 @@
     <string name="disclosure_nearby_wifi_title">أجهزة Wi-Fi القريبة</string>
     <string name="disclosure_nearby_wifi_body">يحتاج مكرر Wi-Fi إلى هذا الإذن لإنشاء نقطة اتصال على هذا الهاتف وإدارتها. لا يُستخدم لمعرفة موقعك ولا لتتبعك. لا يُرسل أي شيء إلى أي مكان. سيسألك Android بعد ذلك. يمكنك إيقاف المكرر في أي وقت أو سحب الإذن من إعدادات Android.</string>
     <string name="disclosure_install_updates_title">تثبيت تحديثات Homedroid</string>
-    <string name="disclosure_install_updates_body">لتحديث Homedroid من لوحة التحكم، يحتاج Android إلى تفعيل «تثبيت التطبيقات غير المعروفة» لـ Homedroid. يستخدم Homedroid ذلك لتثبيت تحديثاته فقط، وهي تُفحص مقابل SHA256SUMS الخاص بالإصدار ويجب أن تكون موقّعة بالمفتاح نفسه الذي وُقّع به هذا التطبيق. لا يثبّت أي شيء آخر، وما زال Android يطلب منك تأكيد كل تحديث. سيفتح Android إعداداته بعد ذلك. يمكنك إيقاف ذلك في أي وقت من هناك.</string>
+    <string name="disclosure_install_updates_body">لتحديث Homedroid من لوحة التحكم، يحتاج Android إلى تفعيل «تثبيت التطبيقات غير المعروفة» لـ Homedroid. يستخدم Homedroid ذلك لتثبيت تحديثاته فقط، وهي تُفحص مقابل SHA256SUMS الخاص بالإصدار ويجب أن تكون موقّعة بالمفتاح نفسه الذي وُقّع به هذا التطبيق. لا يثبّت أي شيء آخر، ويثبّت الإصدارات الجديدة تلقائيًا ما لم توقف ذلك في الإعدادات؛ وقد يطلب Android منك التأكيد مع ذلك. سيفتح Android إعداداته بعد ذلك. يمكنك إيقاف ذلك في أي وقت من هناك.</string>
     <string name="update_allow_notification_title">السماح بتحديثات Homedroid</string>
     <string name="update_allow_notification_text">اضغط لمعرفة السبب وفتح إعداد Android</string>
     <string name="battery_guard_channel">حماية البطارية</string>

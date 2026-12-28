@@ -1,5 +1,5 @@
 'use strict';
-// Opt-in automatic updates: the app update without Android's prompt (Android 12+) and "Update modules
+// Automatic updates: the app update without Android's prompt (Android 12+) and "Update modules
 // automatically" in a daily window. The window/day/DST decisions and the PackageInstaller wiring are
 // JVM-tested (AutoUpdateCoreTest, UpdaterCoreTest); this covers the mock API and the dashboard UI.
 const {test} = require('node:test');
@@ -27,18 +27,19 @@ async function fixture(t) {
   return {server, request, waitFor};
 }
 
-test('every automatic update setting is off by default', async t => {
+test('automatic updates are on by default, except new major versions', async t => {
   const f = await fixture(t);
   const u = (await f.request('update')).data;
   assert.equal(u.silentSupported, true);
-  assert.equal(u.silentInstall, false);
-  assert.equal(u.autoUpdate, false);
-  assert.deepEqual(u.modulesAuto, {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7]});
+  assert.equal(u.silentInstall, true);
+  assert.equal(u.autoUpdate, true);
+  assert.deepEqual(u.modulesAuto, {enabled: true, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7], major: false});
   assert.equal(u.confirmReason, null);
 });
 
 test('update/settings saves only what is posted and rejects bad input', async t => {
   const f = await fixture(t);
+  await f.request('update/settings', 'POST', {silentInstall: false, modules: {enabled: false}});
   assert.equal((await f.request('update/settings', 'POST', {silentInstall: true})).status, 200);
   assert.equal((await f.request('update')).data.silentInstall, true);
   assert.equal((await f.request('update/settings', 'POST', {autoUpdate: true})).status, 200);
@@ -47,17 +48,17 @@ test('update/settings saves only what is posted and rejects bad input', async t 
   await f.request('update/settings', 'POST', {silentInstall: false});
   const off = (await f.request('update')).data;
   assert.equal(off.silentInstall, false); assert.equal(off.autoUpdate, false);
-  for (const bad of [{silentInstall: 'yes'}, {autoUpdate: 1}, {modules: 'on'}, {modules: {enabled: 'on'}}, {modules: {start: '25:00'}},
+  for (const bad of [{silentInstall: 'yes'}, {autoUpdate: 1}, {modules: 'on'}, {modules: {enabled: 'on'}}, {modules: {major: 1}}, {modules: {start: '25:00'}},
     {modules: {start: '3pm'}}, {modules: {hours: 0}}, {modules: {hours: 7}}, {modules: {hours: '2'}}, {modules: {hours: 1.5}},
     {modules: {days: []}}, {modules: {days: [0]}}, {modules: {days: [8]}}, {modules: {days: 'mon'}}]) {
     assert.equal((await f.request('update/settings', 'POST', bad)).status, 400, JSON.stringify(bad));
   }
-  assert.deepEqual((await f.request('update')).data.modulesAuto, {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7]});
-  const ok = await f.request('update/settings', 'POST', {modules: {enabled: true, start: '22:30', hours: 6, days: [6, 7, 6]}});
+  assert.deepEqual((await f.request('update')).data.modulesAuto, {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7], major: false});
+  const ok = await f.request('update/settings', 'POST', {modules: {enabled: true, start: '22:30', hours: 6, days: [6, 7, 6], major: true}});
   assert.equal(ok.status, 200);
-  assert.deepEqual((await f.request('update')).data.modulesAuto, {enabled: true, start: '22:30', hours: 6, days: [6, 7]});
+  assert.deepEqual((await f.request('update')).data.modulesAuto, {enabled: true, start: '22:30', hours: 6, days: [6, 7], major: true});
   await f.request('update/settings', 'POST', {modules: {enabled: false}});
-  assert.deepEqual((await f.request('update')).data.modulesAuto, {enabled: false, start: '22:30', hours: 6, days: [6, 7]});
+  assert.deepEqual((await f.request('update')).data.modulesAuto, {enabled: false, start: '22:30', hours: 6, days: [6, 7], major: true});
 });
 
 test('a silent install that Android still asks about reports the confirm state with its reason', async t => {
@@ -70,6 +71,7 @@ test('a silent install that Android still asks about reports the confirm state w
   assert.equal(waiting.version, f.server.state.self.version);
   // Without the setting the same prompt is the ordinary one.
   const g = await fixture(t);
+  g.server.state.self.update.silentInstall = false;
   g.server.state.self.update.androidAsks = true; g.server.state.self.update.state = 'confirm';
   assert.equal((await g.request('update')).data.confirmReason, 'manual');
 });
@@ -102,14 +104,14 @@ const markupContext = extra => {
   return {ctx, calls, toasts};
 };
 
-test('the Updates card shows the three opt-in settings, off, with the window only when enabled', () => {
+test('the Updates card shows the three settings, with the window and the major version switch only when enabled', () => {
   const {ctx} = markupContext();
   const off = vm.runInContext(`autoUpdateMarkup({silentSupported: true, silentInstall: false, autoUpdate: false, modulesAuto: {enabled: false, start: '03:00', hours: 2, days: [1,2,3,4,5,6,7]}})`, ctx);
   assert.match(off, /Install app updates without asking/);
   assert.match(off, /data-key="silentInstall" >/);
   assert.match(off, /data-key="autoUpdate" +disabled>/, 'the daily update needs the silent install first');
   assert.match(off, /data-key="modulesEnabled" >/);
-  assert.doesNotMatch(off, /data-update-window/);
+  assert.doesNotMatch(off, /data-update-window|modulesMajor/);
   const on = vm.runInContext(`autoUpdateMarkup({silentSupported: true, silentInstall: true, autoUpdate: true, modulesAuto: {enabled: true, start: '22:30', hours: 6, days: [6,7]}})`, ctx);
   assert.match(on, /data-key="silentInstall" checked/);
   assert.match(on, /data-key="autoUpdate" checked >/);
@@ -118,6 +120,8 @@ test('the Updates card shows the three opt-in settings, off, with the window onl
   assert.match(on, /value="6" data-change="updWindow" checked/);
   assert.match(on, /value="1" data-change="updWindow" >/);
   assert.equal((on.match(/name="day"/g) || []).length, 7);
+  assert.match(on, /data-key="modulesMajor" >/, 'off when the phone doesn\'t say otherwise');
+  assert.match(vm.runInContext(`autoUpdateMarkup({modulesAuto: {enabled: true, start: '03:00', hours: 2, days: [1], major: true}})`, ctx), /data-key="modulesMajor" checked/);
 });
 
 test('older Android versions get no app update switches, only the module ones', () => {
@@ -131,9 +135,11 @@ test('changing a switch or the window posts to update/settings and refreshes the
   const {ctx, calls, toasts} = markupContext();
   await vm.runInContext(`updSettingChange({dataset: {key: 'silentInstall'}, checked: true})`, ctx);
   await vm.runInContext(`updSettingChange({dataset: {key: 'modulesEnabled'}, checked: true})`, ctx);
+  await vm.runInContext(`updSettingChange({dataset: {key: 'modulesMajor'}, checked: true})`, ctx);
   assert.deepEqual(JSON.parse(JSON.stringify(calls.map(c => [c.path, c.options.method, c.options.body]))), [
     ['update/settings', 'POST', {silentInstall: true}],
     ['update/settings', 'POST', {modules: {enabled: true}}],
+    ['update/settings', 'POST', {modules: {major: true}}],
   ]);
   calls.length = 0;
   await vm.runInContext(`updWindowChange({closest: () => ({querySelectorAll: () => [{value: '1'}, {value: '3'}], querySelector: s => s === '[name=start]' ? {value: '04:15'} : {value: '3'}})})`, ctx);

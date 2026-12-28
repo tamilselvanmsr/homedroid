@@ -2079,6 +2079,7 @@ const DASH_ROWS = [
   ['Temperature', 'Temperatura', 'درجة الحرارة', 'Температура', 'Temperatur'],
   ['Battery', 'Bateria', 'البطارية', 'Батарея', 'Akku'],
   ['Charging', 'Carregando', 'يشحن', 'Заряжается', 'Lädt'],
+  ['Using now', 'Em uso agora', 'المستخدَم الآن', 'Сейчас занято', 'Gerade belegt'],
   ['Memory in use', 'Memória em uso', 'الذاكرة المستخدمة', 'Используемая память', 'Speicher in Benutzung'],
   ['Storage in use', 'Armazenamento em uso', 'التخزين المستخدم', 'Используемое хранилище', 'Speicherplatz in Benutzung'],
   ['Reach this phone', 'Acessar este celular', 'الوصول إلى هذا الهاتف', 'Доступ к этому телефону', 'Dieses Handy erreichen'],
@@ -2731,6 +2732,8 @@ const DASH_ROWS = [
   ['Installs a new Homedroid version by itself. Needs the option above.', 'Instala sozinho uma nova versão do Homedroid. Depende da opção acima.', 'يثبّت إصدارًا جديدًا من Homedroid تلقائيًا. يتطلب الخيار أعلاه.', 'Сама устанавливает новую версию Homedroid. Нужна опция выше.', 'Installiert eine neue Homedroid-Version selbstständig. Braucht die Option oben.'],
   ['Update modules automatically', 'Atualizar módulos automaticamente', 'تحديث الوحدات تلقائيًا', 'Обновлять модули автоматически', 'Module automatisch aktualisieren'],
   ['Once a day, inside the window below, if updates are available', 'Uma vez por dia, dentro da janela abaixo, se houver atualizações', 'مرة واحدة يوميًا، ضمن النافذة أدناه، إذا توفرت تحديثات', 'Раз в день, в окне ниже, если есть обновления', 'Einmal täglich, innerhalb des Zeitfensters unten, wenn Updates verfügbar sind'],
+  ['Also install new major versions', 'Instalar também novas versões principais', 'تثبيت الإصدارات الرئيسية الجديدة أيضًا', 'Устанавливать и новые основные версии', 'Auch neue Hauptversionen installieren'],
+  ['A new major version can change a module’s data for good. When off, it waits until you press Update.', 'Uma nova versão principal pode mudar os dados de um módulo para sempre. Desativado, ela espera você tocar em Atualizar.', 'قد يغيّر الإصدار الرئيسي الجديد بيانات الوحدة نهائيًا. عند الإيقاف، ينتظر حتى تضغط على «تحديث».', 'Новая основная версия может необратимо изменить данные модуля. Если выключено, она ждёт, пока вы не нажмёте «Обновить».', 'Eine neue Hauptversion kann die Daten eines Moduls dauerhaft ändern. Wenn aus, wartet sie, bis du auf „Aktualisieren“ tippst.'],
   ['Start time', 'Horário de início', 'وقت البدء', 'Время начала', 'Startzeit'],
   ['Window length', 'Duração da janela', 'مدة النافذة', 'Длина окна', 'Länge des Fensters'],
   ['1 hour', '1 hora', 'ساعة واحدة', '1 час', '1 Stunde'],
@@ -2744,7 +2747,7 @@ const DASH_ROWS = [
   ['Update window saved', 'Janela de atualização salva', 'تم حفظ نافذة التحديث', 'Окно обновления сохранено', 'Update-Fenster gespeichert'],
   ['Choose at least one day', 'Escolha pelo menos um dia', 'اختر يومًا واحدًا على الأقل', 'Выберите хотя бы один день', 'Wähle mindestens einen Tag'],
   ['Allow Homedroid to install its own updates', 'Permitir que o Homedroid instale as próprias atualizações', 'السماح لـ Homedroid بتثبيت تحديثاته', 'Разрешить Homedroid устанавливать собственные обновления', 'Homedroid erlauben, eigene Updates zu installieren'],
-  ['Android needs “Install unknown apps” turned on for Homedroid before it can update. Homedroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and Android still asks you to confirm each update on the phone.', 'O Android precisa que “Instalar apps desconhecidos” esteja ativado para o Homedroid antes de atualizar. O Homedroid usa isso apenas para instalar as próprias atualizações, que são verificadas com o SHA256SUMS da versão e precisam ser assinadas com a mesma chave deste app. Ele não instala mais nada, e o Android ainda pede que você confirme cada atualização no celular.', 'يحتاج Android إلى تفعيل «تثبيت التطبيقات غير المعروفة» لـ Homedroid قبل أن يتمكن من التحديث. يستخدم Homedroid ذلك لتثبيت تحديثاته فقط، وهي تُفحص مقابل SHA256SUMS الخاص بالإصدار ويجب أن تكون موقّعة بالمفتاح نفسه الذي وُقّع به هذا التطبيق. لا يثبّت أي شيء آخر، وما زال Android يطلب منك تأكيد كل تحديث على الهاتف.', 'Чтобы обновиться, Homedroid нужно разрешение Android «Установка неизвестных приложений». Homedroid использует его только для установки собственных обновлений: они проверяются по SHA256SUMS выпуска и должны быть подписаны тем же ключом, что и это приложение. Больше ничего он не устанавливает, а Android по-прежнему просит подтвердить каждое обновление на телефоне.', 'Android braucht für Homedroid die Option „Unbekannte Apps installieren“, bevor es sich aktualisieren kann. Homedroid nutzt sie nur, um eigene Updates zu installieren, die gegen die SHA256SUMS des Releases geprüft werden und mit demselben Schlüssel wie diese App signiert sein müssen. Es installiert nichts anderes, und Android bittet dich weiterhin, jedes Update am Handy zu bestätigen.'],
+  ['Android needs “Install unknown apps” turned on for Homedroid before it can update. Homedroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and it installs new versions by itself unless you turn that off below; Android may still ask you to confirm on the phone.', 'O Android precisa que “Instalar apps desconhecidos” esteja ativado para o Homedroid antes de atualizar. O Homedroid usa isso apenas para instalar as próprias atualizações, que são verificadas com o SHA256SUMS da versão e precisam ser assinadas com a mesma chave deste app. Ele não instala mais nada, e instala novas versões sozinho, a menos que você desative isso abaixo; o Android ainda pode pedir confirmação no celular.', 'يحتاج Android إلى تفعيل «تثبيت التطبيقات غير المعروفة» لـ Homedroid قبل أن يتمكن من التحديث. يستخدم Homedroid ذلك لتثبيت تحديثاته فقط، وهي تُفحص مقابل SHA256SUMS الخاص بالإصدار ويجب أن تكون موقّعة بالمفتاح نفسه الذي وُقّع به هذا التطبيق. لا يثبّت أي شيء آخر، ويثبّت الإصدارات الجديدة تلقائيًا ما لم توقف ذلك أدناه؛ وقد يطلب Android منك التأكيد على الهاتف مع ذلك.', 'Чтобы обновиться, Homedroid нужно разрешение Android «Установка неизвестных приложений». Homedroid использует его только для установки собственных обновлений: они проверяются по SHA256SUMS выпуска и должны быть подписаны тем же ключом, что и это приложение. Больше ничего он не устанавливает, а новые версии ставит сам, пока вы не отключите это ниже; Android всё равно может попросить подтверждение на телефоне.', 'Android braucht für Homedroid die Option „Unbekannte Apps installieren“, bevor es sich aktualisieren kann. Homedroid nutzt sie nur, um eigene Updates zu installieren, die gegen die SHA256SUMS des Releases geprüft werden und mit demselben Schlüssel wie diese App signiert sein müssen. Es installiert nichts anderes, und neue Versionen installiert es selbstständig, solange du das unten nicht ausschaltest; Android kann trotzdem am Handy um Bestätigung bitten.'],
   ['On the phone: Settings, Apps, Homedroid, Install unknown apps, then turn on Allow from this source.', 'No celular: Configurações, Apps, Homedroid, Instalar apps desconhecidos e ative Permitir desta fonte.', 'على الهاتف: الإعدادات، التطبيقات، Homedroid، تثبيت التطبيقات غير المعروفة، ثم فعّل «السماح من هذا المصدر».', 'На телефоне: Настройки, Приложения, Homedroid, Установка неизвестных приложений, затем включите «Разрешить установку из этого источника».', 'Am Handy: Einstellungen, Apps, Homedroid, Unbekannte Apps installieren, dann „Von dieser Quelle zulassen“ einschalten.'],
   ['Show on the phone', 'Mostrar no celular', 'العرض على الهاتف', 'Показать на телефоне', 'Am Handy anzeigen'],
   ['Look at the phone: it explains this and opens the Android setting', 'Olhe o celular: ele explica isso e abre a configuração do Android', 'انظر إلى الهاتف: سيشرح ذلك ويفتح إعداد Android', 'Посмотрите на телефон: там это объяснено и открывается настройка Android', 'Sieh auf das Handy: Es erklärt das und öffnet die Android-Einstellung'],
@@ -5309,7 +5312,7 @@ function modCard(x) {
     <div class="desc"${(x.id === 'mosquitto' || localized) ? ` lang="${locale}"` : ''}${x.custom ? ' translate="no"' : ''}>${esc(x.id === 'mosquitto' ? copy.mosquitto : (localized?.description || x.description))}</div>
     ${x.custom ? `<div class="hint">Not isolated like Docker: runs with Homedroid’s own access.</div>` : ''}
     ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
-    ${modResources(x.resources, x.id === 'mosquitto' ? {text: copy.mosquittoNote, locale} : localized ? {text: localized.note, locale} : null)}
+    ${modResources(x.resources, x.id === 'mosquitto' ? {text: copy.mosquittoNote, locale} : localized ? {text: localized.note, locale} : null, x.memoryMb)}
     ${notice ? `<div class="notice"${notice.locale ? ` lang="${notice.locale}"` : ''}>${icon('alert')}<span>${esc(notice.text)}</span></div>` : ''}
     ${setupNoticeHtml(x, locale)}
     ${x.id === 'ir' && x.available === false ? `<div class="notice" lang="${locale}">${icon('alert')}<span>${esc(localized.noEmitter)}</span></div>` : ''}
@@ -5346,11 +5349,13 @@ function modCard(x) {
         <button class="btn ghost sm danger" data-act="deleteCustomMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('trash')}Delete</button>` : ''}
     </div></div>`;
 }
-// Typical memory and CPU use (assets/resources.json): one quiet line plus what drives it.
-function modResources(r, note = null) {
+// Typical memory and CPU use (assets/resources.json): one quiet line plus what drives it, and what a
+// running module's processes use now ([memoryMb], measured by the phone every half minute at most).
+function modResources(r, note = null, memoryMb = null) {
   if (!r) return '';
   return `<div class="mod-res" aria-label="Typical use: memory ${esc(r.ram)}, CPU ${esc(r.cpu)}">
     <span>${icon('memory')}Memory <b>${esc(r.ram)}</b></span>
+    ${memoryMb > 0 ? `<span data-mod-memory>Using now <b>${memoryMb < 1024 ? Math.round(memoryMb) + ' MB' : bytes(memoryMb * 1048576)}</b></span>` : ''}
     <span>${icon('cpu')}CPU <b class="lvl ${esc(r.cpu)}">${esc(r.cpu)}</b></span>
     ${note ? `<small lang="${note.locale}">${esc(note.text)}</small>` : r.note ? `<small>${esc(r.note)}</small>` : ''}</div>`;
 }
@@ -12536,7 +12541,7 @@ async function renderUpdate(refresh = false) {
   if (u.available && l.notes) lines.push(`<details><summary style="cursor:pointer">What's new in ${esc(l.version)}</summary><pre class="releasenotes" style="margin-top:8px">${esc(l.notes)}</pre></details>`);
   if (!u.allowed) lines.push(`<div class="notice info" id="installAccessNotice">${icon('alert')}<div class="grow">
     <div class="ipcam-title">Allow Homedroid to install its own updates</div>
-    <div>Android needs “Install unknown apps” turned on for Homedroid before it can update. Homedroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and Android still asks you to confirm each update on the phone.</div>
+    <div>Android needs “Install unknown apps” turned on for Homedroid before it can update. Homedroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and it installs new versions by itself unless you turn that off below; Android may still ask you to confirm on the phone.</div>
     <div class="hint">On the phone: Settings, Apps, Homedroid, Install unknown apps, then turn on Allow from this source.</div></div>
     <button class="btn sm" data-act="updAllow">Show on the phone</button></div>`);
   lines.push(`<div class="row ipcam-actions">
@@ -12566,8 +12571,9 @@ async function waitForNewVersion() {
   }
 }
 // ---- Automatic updates -----------------------------------------------------------------
-// Opt-in and off by default: app updates without Android's prompt (Android 12+), the daily automatic
-// app update, and "Update modules automatically" in a daily window. The phone does the scheduling.
+// On until turned off: app updates without Android's prompt (Android 12+), the daily automatic app
+// update, and "Update modules automatically" in a daily window. New major versions of modules wait
+// for a tap unless their own switch is on. The phone does the scheduling.
 const UPD_DAY_NAMES = d => new Date(2024, 0, d).toLocaleDateString(dashLocale(), {weekday: 'short'});
 function autoUpdateMarkup(u) {
   const m = u.modulesAuto || {enabled: false, start: '03:00', hours: 2, days: [1, 2, 3, 4, 5, 6, 7]};
@@ -12583,6 +12589,7 @@ function autoUpdateMarkup(u) {
       <label class="field">Window length<select name="hours" data-change="updWindow">${[1, 2, 3, 4, 5, 6].map(h => `<option value="${h}" ${h === m.hours ? 'selected' : ''}>${h === 1 ? '1 hour' : h + ' hours'}</option>`).join('')}</select></label>
       <div class="field">Days<div class="row" style="flex-wrap:wrap;gap:6px">${[1, 2, 3, 4, 5, 6, 7].map(d => `<label class="check slim"><input type="checkbox" name="day" value="${d}" data-change="updWindow" ${m.days.includes(d) ? 'checked' : ''}><span translate="no">${esc(UPD_DAY_NAMES(d))}</span></label>`).join('')}</div></div></div>
       <div class="hint">Outdated modules update one by one, like <b>Update all</b>, once a day inside this window. Services pause briefly while they update.</div>`);
+    parts.push(`<label class="check"><input type="checkbox" data-change="updSetting" data-key="modulesMajor" ${m.major ? 'checked' : ''}><span>Also install new major versions<br><span class="hint">A new major version can change a module’s data for good. When off, it waits until you press Update.</span></span></label>`);
   }
   parts.push('</div>');
   return parts.join('');
@@ -12594,6 +12601,7 @@ async function saveUpdateSettings(body, done) {
 function updSettingChange(el) {
   const key = el.dataset.key;
   if (key === 'modulesEnabled') return saveUpdateSettings({modules: {enabled: el.checked}});
+  if (key === 'modulesMajor') return saveUpdateSettings({modules: {major: el.checked}});
   return saveUpdateSettings({[key]: el.checked});
 }
 function updWindowChange(el) {

@@ -32,6 +32,14 @@ val releaseKey: Map<String, String>? = run {
     }
 }
 
+/**
+ * Where the app looks for its own updates: this checkout's GitHub repository. A fork signs with its
+ * own key, so it can only ever update from its own releases. CI sets GITHUB_REPOSITORY; elsewhere
+ * pass -PupdateRepo=owner/name.
+ */
+val updateRepo: String = (providers.gradleProperty("updateRepo").orNull ?: System.getenv("GITHUB_REPOSITORY") ?: "tamilselvanmsr/homedroid")
+    .also { require(Regex("[A-Za-z0-9-]+/[A-Za-z0-9._-]+").matches(it)) { "updateRepo must be owner/name, not $it" } }
+
 android {
     namespace = "dev.homedroid"
     compileSdk = 36
@@ -41,10 +49,15 @@ android {
         applicationId = if (providers.gradleProperty("cameraTest").orNull == "true") "dev.homedroid.cameratest" else "dev.homedroid"
         minSdk = 26
         targetSdk = 36
-        // Reserve ten Android version codes per release (2.1.1 = 21010, 0.9.9 = 9090).
-        versionCode = 21010
-        versionName = "2.1.1"
+        // Reserve ten Android version codes per release (2.2.0 = 22000, 0.9.9 = 9090).
+        versionCode = 22000
+        versionName = "2.2.0"
+        buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
         testInstrumentationRunner = "dev.homedroid.CameraHardwareTest"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {

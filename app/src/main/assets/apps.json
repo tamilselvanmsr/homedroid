@@ -514,7 +514,7 @@
       "amd64"
     ],
     "images": {
-      "server": "ghcr.io/immich-app/immich-server:v3.2.4@sha256:d317916b28090c33eb36b308464ea391f8b7df1d850fcfea227a39ec879718c2",
+      "server": "ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907",
       "postgres": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23"
     },
     "install": "apk add --no-cache valkey && case \"$(valkey-server --version)\" in *v=[0-8].*) ;; *) apk add --no-cache valkey-lua ;; esac",
@@ -548,7 +548,11 @@
           "-c",
           "dynamic_shared_memory_type=mmap",
           "-c",
-          "shared_preload_libraries=vchord.so"
+          "shared_preload_libraries=vchord.so",
+          "-c",
+          "shared_buffers=128MB",
+          "-c",
+          "max_wal_size=1GB"
         ],
         "binds": [
           [
@@ -578,13 +582,17 @@
           "DB_DATABASE_NAME": "immich",
           "REDIS_HOSTNAME": "127.0.0.1",
           "REDIS_PASSWORD": "{{secret}}",
-          "IMMICH_MACHINE_LEARNING_ENABLED": "false",
+          "IMMICH_CONFIG_MACHINE_LEARNING_ENABLED": "false",
           "IMMICH_PORT": "2283"
         },
         "binds": [
           [
             "@storage",
             "/data"
+          ],
+          [
+            "@data/cache",
+            "/cache"
           ]
         ],
         "run": [

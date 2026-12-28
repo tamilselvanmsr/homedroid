@@ -111,14 +111,60 @@ class AutoUpdateCoreTest {
         assertNull(AutoUpdateCore.dueDay(at(2026, 11, 1, 2, 30, ny), s, null))
     }
 
+    private fun candidate(id: String, kind: String, from: String? = "1.0.0", to: String? = "1.0.1") = AutoUpdateCore.Candidate(id, id, kind, from, to)
+
     @Test fun skipsApkModulesWhileTheAlpineMigrationNeedsConfirming() {
-        val eligible = listOf("a" to "apk", "b" to "oci", "c" to "stamp")
-        assertEquals(listOf("a", "b", "c"), AutoUpdateCore.idsToUpdate(eligible, false))
-        assertEquals(listOf("b", "c"), AutoUpdateCore.idsToUpdate(eligible, true))
-        assertTrue(AutoUpdateCore.idsToUpdate(emptyList(), true).isEmpty())
+        val outdated = listOf(candidate("a", "apk"), candidate("b", "oci"), candidate("c", "stamp"))
+        AutoUpdateCore.select(outdated, false, false).let { assertEquals(listOf("a", "b", "c"), it.ids); assertFalse(it.needAlpine) }
+        AutoUpdateCore.select(outdated, true, false).let { assertEquals(listOf("b", "c"), it.ids); assertTrue(it.needAlpine) }
+        AutoUpdateCore.select(emptyList(), true, false).let { assertTrue(it.ids.isEmpty()); assertFalse(it.needAlpine) }
     }
 
     @Test fun userContainersAreNeverUpdatedUnattended() {
-        assertEquals(listOf("a"), AutoUpdateCore.idsToUpdate(listOf("a" to "apk", "custom-x" to "oci-remote"), false))
+        val s = AutoUpdateCore.select(listOf(candidate("a", "apk"), candidate("custom-x", "oci-remote", "1.0", "2.0")), false, true)
+        assertEquals(listOf("a"), s.ids)
+        assertTrue("not listed as waiting either", s.heldMajor.isEmpty() && !s.needAlpine)
+    }
+
+    @Test fun newMajorVersionsWaitUnlessAllowed() {
+        val outdated = listOf(candidate("photos", "oci", "v3.2.4", "v4.0.1"), candidate("books", "oci", "2.38.0", "2.39.0"), candidate("pkg", "apk", "1.2-r0", "2.0-r0"))
+        AutoUpdateCore.select(outdated, false, false).let {
+            assertEquals(listOf("books", "pkg"), it.ids)
+            assertEquals(listOf("photos"), it.heldMajor.map { c -> c.id })
+        }
+        AutoUpdateCore.select(outdated, false, true).let {
+            assertEquals(listOf("photos", "books", "pkg"), it.ids)
+            assertTrue(it.heldMajor.isEmpty())
+        }
+    }
+
+    @Test fun readsMajorVersions() {
+        assertEquals(4, AutoUpdateCore.major("v4.0.1"))
+        assertEquals(10, AutoUpdateCore.major("10.11.4-r0"))
+        assertEquals(14, AutoUpdateCore.major("14-vectorchord0.4.3"))
+        assertEquals(5, AutoUpdateCore.major("5"))
+        for (none in listOf(null, "", "latest", "sha256:245ff0ec", "245ff0ecf9af", "2026.12.1")) assertNull(none, AutoUpdateCore.major(none))
+        assertTrue(AutoUpdateCore.majorJump("v3.2.4", "v4.0.1"))
+        assertFalse(AutoUpdateCore.majorJump("v4.0.0", "v4.0.1"))
+        assertFalse("an older one isn't a jump", AutoUpdateCore.majorJump("5.0", "4.9"))
+        assertFalse(AutoUpdateCore.majorJump(null, "4.0"))
+        assertFalse(AutoUpdateCore.majorJump("2025.9", "2026.1"))
+    }
+
+    @Test fun waitsForABetterMoment() {
+        assertNull(AutoUpdateCore.deferReason(80, charging = false, hot = false, freeMb = 20_000))
+        assertNull("charging makes up for a low battery", AutoUpdateCore.deferReason(5, charging = true, hot = false, freeMb = 20_000))
+        assertNotNull(AutoUpdateCore.deferReason(29, charging = false, hot = false, freeMb = 20_000))
+        assertNotNull(AutoUpdateCore.deferReason(100, charging = true, hot = true, freeMb = 20_000))
+        assertNotNull(AutoUpdateCore.deferReason(100, charging = true, hot = false, freeMb = 500))
+        assertNull("unknown readings never block", AutoUpdateCore.deferReason(-1, charging = false, hot = false, freeMb = -1))
+    }
+
+    @Test fun majorIsSavedAndValidated() {
+        val base = schedule()
+        assertFalse(base.major)
+        assertTrue(AutoUpdateCore.apply(base, JSONObject("""{"major":true}""")).first.major)
+        assertNotNull(AutoUpdateCore.apply(base, JSONObject("""{"major":"yes"}""")).second)
+        assertTrue(base.copy(major = true).toJson().getBoolean("major"))
     }
 }

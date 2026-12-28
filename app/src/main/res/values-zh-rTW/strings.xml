@@ -332,6 +332,8 @@
     <string name="settings_app_auto_body">自動安裝新版 Homedroid。需先開啟上方選項。</string>
     <string name="settings_modules_auto">自動更新模組</string>
     <string name="settings_modules_auto_body">若有更新，每天在下方時段內執行一次</string>
+    <string name="settings_modules_major">同時安裝新的主要版本</string>
+    <string name="settings_modules_major_body">新的主要版本可能會永久變更模組的資料。關閉時，會等你點按「更新」。</string>
     <string name="settings_modules_window">更新時段</string>
     <string name="settings_modules_window_value">%1$s 起，共 %2$d 小時</string>
     <string name="settings_modules_window_sheet_body">更新只會在這段時間內開始。更新時服務會短暫暫停。</string>
@@ -666,7 +668,7 @@
     <string name="disclosure_nearby_wifi_title">附近的 Wi-Fi 裝置</string>
     <string name="disclosure_nearby_wifi_body">Wi-Fi 中繼器需要此權限，才能在這支手機上建立並管理無線基地台。它不會用來取得你的位置或追蹤你，也不會傳送任何資料到任何地方。接下來 Android 會詢問你。你可以隨時關閉中繼器，或在 Android 設定中撤銷權限。</string>
     <string name="disclosure_install_updates_title">安裝 Homedroid 更新</string>
-    <string name="disclosure_install_updates_body">若要從控制台更新 Homedroid，Android 需要為 Homedroid 開啟「安裝不明應用程式」。Homedroid 只會用它來安裝自己的更新，更新檔會對照該版本的 SHA256SUMS 檢查，並且必須與本應用程式使用相同的金鑰簽署。它不會安裝其他任何東西，Android 仍會要求你確認每次更新。接下來 Android 會開啟其設定頁面。你可以隨時在那裡關閉。</string>
+    <string name="disclosure_install_updates_body">若要從控制台更新 Homedroid，Android 需要為 Homedroid 開啟「安裝不明應用程式」。Homedroid 只會用它來安裝自己的更新，更新檔會對照該版本的 SHA256SUMS 檢查，並且必須與本應用程式使用相同的金鑰簽署。它不會安裝其他任何東西，並會自動安裝新版本，除非你在設定中關閉；Android 仍可能要求你確認。接下來 Android 會開啟其設定頁面。你可以隨時在那裡關閉。</string>
     <string name="update_allow_notification_title">允許 Homedroid 更新</string>
     <string name="update_allow_notification_text">點一下查看原因並開啟 Android 設定</string>
     <string name="battery_guard_channel">電池保護</string>

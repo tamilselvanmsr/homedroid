@@ -187,6 +187,8 @@ jobs:
       # workflow may have finished before this upload. Whichever workflow finishes last starts
       # these; a run that finds files missing does nothing. (The upload itself triggers nothing.)
       - name: Update the website and prepare the docs branch
+        # The website belongs to the original project; a fork has none to update.
+        if: github.repository == 'sudiptacmd/homedroid'
         run: |
           gh workflow run pages.yml --ref main
           gh workflow run release-docs.yml --ref main -f tag="$TAG"

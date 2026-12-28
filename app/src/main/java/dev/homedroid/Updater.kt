@@ -27,7 +27,8 @@ import java.net.URL
  * Android 12 and later once Homedroid itself installed the version being replaced.
  */
 object Updater {
-    private const val REPO = "sudiptacmd/homedroid"
+    /** Where this build's releases are: a fork updates from itself, since only its own key can sign over this install. */
+    private const val REPO = BuildConfig.UPDATE_REPO
     private const val CHANNEL = "updates"
     private const val NOTIFICATION_ID = 2
     private const val CHECK_EVERY_MS = 6 * 3600_000L
@@ -260,7 +261,7 @@ object Updater {
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(ctx.packageName)
             setSize(apk.length())
-            // Only when the user asked for it. Android still prompts unless Homedroid is the installer
+            // Only while the setting is on. Android still prompts unless Homedroid is the installer
             // of record for this install, and then reports STATUS_PENDING_USER_ACTION (state "confirm").
             if (silent && Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }

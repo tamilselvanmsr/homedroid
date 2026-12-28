@@ -866,16 +866,20 @@ Aktualisieren des Moduls, von dem du abhängst, startet das wartende nicht neu.
 
 ## Automatische Updates
 
-Beide sind standardmäßig aus, unter **Einstellungen → App updates** (Dashboard oder Handy).
+Standardmäßig an, außer bei neuen Hauptversionen; unter **Einstellungen → App updates** (Dashboard oder Handy) lässt sich alles ausschalten.
+Eine bereits getroffene Wahl bleibt erhalten.
 
 - **Install app updates without asking** (Android 12+) lässt Homedroid sein eigenes Update ohne den Bestätigungsbildschirm von Android
   installieren, und **Check for app updates daily** installiert dann eine neue Version selbstständig. Android wendet das nur an, wenn Homedroid die
   zu ersetzende Version installiert hat und das Update mit demselben Schlüssel signiert ist; sonst fragt es weiterhin, und das Dashboard
   zeigt „Confirm the update on the phone“. Homedroid installiert nie ein Downgrade, eine anders signierte APK oder ein Release ohne
-  passende `SHA256SUMS`. Lass beide aus, um jedes Update selbst zu genehmigen.
+  passende `SHA256SUMS` und wechselt nie von selbst von einer stabilen Version zu einer Beta. Schalte beide aus, um jedes Update selbst zu genehmigen.
 - **Update modules automatically** führt die normale Update-Prüfung einmal täglich in einem von dir gewählten Zeitfenster aus (eine Startzeit, 1 bis 6 Stunden
   und die Tage). Sind installierte Module veraltet, führt es **Update all** aus. Es wartet, solange ein anderer Job läuft oder der Server
-  gestoppt ist, und überspringt Alpine-Paket-Updates, die noch deine Bestätigung brauchen.
+  gestoppt ist, das Handy zu heiß ist, unter 30 % ohne Ladegerät liegt oder weniger als 2 GB frei hat, und überspringt
+  Alpine-Paket-Updates, die noch deine Bestätigung brauchen. Eigene Container werden nie von selbst aktualisiert.
+- **Also install new major versions** ist aus. Eine neue Hauptversion (etwa Immich 3 auf 4) kann die Daten eines Moduls so ändern, dass die
+  ältere Version sie nicht mehr lesen kann; sie wartet deshalb, bis du auf der Karte **Update** drückst. Mach vorher ein Backup.
 
 ## Portweiterleitung
 
@@ -975,7 +979,7 @@ Du kannst **Nicht jetzt** sagen und alles andere weiter nutzen. Siehe [docs/perm
 für jede Berechtigung, was sie nutzt und wie du vermeidest, sie zu erteilen. Wenn Google Play Protect vor einem
 per Sideload installierten Build warnt, siehe [docs/guides/play-protect.de.md](docs/guides/play-protect.de.md): Tippe auf **Weitere Details** und dann auf **Trotzdem installieren**,
 nachdem du die `sha256sum` der APK gegen die `SHA256SUMS` des Releases geprüft hast. `UPDATE_PACKAGES_WITHOUT_USER_ACTION` ist für das
-oben beschriebene optionale stille Update deklariert und bewirkt nichts, solange du diese Einstellung nicht einschaltest.
+oben beschriebene stille Update deklariert und bewirkt nichts, sobald du diese Einstellung ausschaltest.
 
 <a id="known-limitations"></a>
 

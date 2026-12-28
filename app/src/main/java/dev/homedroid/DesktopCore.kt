@@ -7,6 +7,8 @@ import java.util.concurrent.CompletableFuture
 
 /** Android-free wire format, credentials and pairing policy. */
 object DesktopCore {
+    /** How long a computer has to acknowledge an action. */
+    const val ACK_TIMEOUT_MS = 10_000L
     private val random = SecureRandom()
     fun token(): String = ByteArray(32).also(random::nextBytes).joinToString("") { "%02x".format(it) }
     fun hash(token: String): String = MessageDigest.getInstance("SHA-256").digest(token.toByteArray(Charsets.UTF_8))
@@ -69,7 +71,7 @@ object DesktopCore {
         @Synchronized fun add(id: String, computer: String): CompletableFuture<String?> {
             require(pending.size < 256) { "Too many pending actions" }
             require(id !in pending)
-            return CompletableFuture<String?>().also { pending[id] = Pending(computer, now() + 10_000, it) }
+            return CompletableFuture<String?>().also { pending[id] = Pending(computer, now() + ACK_TIMEOUT_MS, it) }
         }
         @Synchronized fun ack(id: String, computer: String, error: String?): Boolean {
             val p = pending[id] ?: return false

@@ -3,6 +3,17 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/sudiptacmd/homedroid/releases).
 
+## 2.2.0
+
+- Immich 4.0.1 (was 3.2.4). Update the Immich phone apps and make a backup first: going back to version 3 isn't possible.
+- Automatic updates are on by default, for modules and for the app; a choice you already made is kept. New major versions of modules wait until you press Update, unless you turn on the new switch.
+- Automatic module updates wait while the phone is hot, low on battery or short of storage, and the app never moves from a stable version to a beta by itself.
+- New: module cards show how much memory each running module uses now.
+- Less memory and fewer wake-ups: the app list and the dashboard page are kept in memory once, a timer that ran four times a second is gone, and Immich's database reserves less.
+- The app looks for updates in the repository it was built from. Builds can be signed with your own key, and a weekly check finds newer app library images.
+
+See the [2.2.0 release notes](docs/releases/v2.2.0.md).
+
 ## 2.1.1
 
 - Security: a device on your network could keep the dashboard from answering by holding many slow connections open; each address now gets a limited share.

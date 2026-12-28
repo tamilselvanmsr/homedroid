@@ -318,6 +318,8 @@
     <string name="settings_app_auto_body">Самостійно встановлює нову версію Homedroid. Потрібна наведена вище опція.</string>
     <string name="settings_modules_auto">Автоматично оновлювати модулі</string>
     <string name="settings_modules_auto_body">Один раз на день, у межах зазначеного нижче діапазону часу, якщо оновлення доступні</string>
+    <string name="settings_modules_major">Установлювати й нові основні версії</string>
+    <string name="settings_modules_major_body">Нова основна версія може назавжди змінити дані модуля. Якщо вимкнено, вона чекає, доки ви не натиснете «Оновити».</string>
     <string name="settings_modules_window">Діапазон часу оновлення</string>
     <string name="settings_modules_window_value">%1$s для %2$d h</string>
     <string name="settings_modules_window_sheet_body">Оновлення починаються лише в межах цього проміжку часу. Під час оновлення служби на короткий час призупиняються.</string>
@@ -638,7 +640,7 @@
     <string name="disclosure_nearby_wifi_title">Сусідні пристрої Wi-Fi</string>
     <string name="disclosure_nearby_wifi_body">Повторювач Wi-Fi потребує цього дозволу для створення та управління точкою доступу на цьому телефоні. Він не використовується для визначення вашого місцезнаходження або відстеження вас. Ніякі дані нікуди не надсилаються. Android запитає про це далі. Ви можете вимкнути повторювач у будь-який час або скасувати дозвіл у налаштуваннях Android.</string>
     <string name="disclosure_install_updates_title">Встановлення оновлень Homedroid</string>
-    <string name="disclosure_install_updates_body">Щоб оновити Homedroid через панель управління, у системі Android має бути увімкнена опція «Встановлювати невідомі програми» для Homedroid. Homedroid використовує її виключно для встановлення власних оновлень, які перевіряються за SHA256SUMS відповідного випуску та повинні бути підписані тим самим ключем, що й цей додаток. Він не встановлює нічого іншого, а Android і надалі просить вас підтверджувати кожне оновлення. Далі Android відкриє свої налаштування. Там ви можете вимкнути цю функцію в будь-який час.</string>
+    <string name="disclosure_install_updates_body">Щоб оновити Homedroid через панель управління, у системі Android має бути увімкнена опція «Встановлювати невідомі програми» для Homedroid. Homedroid використовує її виключно для встановлення власних оновлень, які перевіряються за SHA256SUMS відповідного випуску та повинні бути підписані тим самим ключем, що й цей додаток. Він не встановлює нічого іншого, а нові версії встановлює сам, доки ви не вимкнете це в налаштуваннях; Android усе одно може попросити підтвердження. Далі Android відкриє свої налаштування. Там ви можете вимкнути цю функцію в будь-який час.</string>
     <string name="update_allow_notification_title">Дозволити оновлення Homedroid</string>
     <string name="update_allow_notification_text">Натисніть, щоб дізнатися причину та відкрити налаштування Android</string>
     <plurals name="home_restarts_short">

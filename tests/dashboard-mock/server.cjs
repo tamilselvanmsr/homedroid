@@ -1056,6 +1056,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if ('modules' in b) {
         const w = b.modules; if (!w || typeof w !== 'object' || Array.isArray(w)) fail(400, 'Invalid automatic module update settings');
         if ('enabled' in w) { if (typeof w.enabled !== 'boolean') fail(400, 'Invalid automatic update preference'); m.enabled = w.enabled; }
+        if ('major' in w) { if (typeof w.major !== 'boolean') fail(400, 'Invalid automatic update preference'); m.major = w.major; }
         if ('start' in w) { if (typeof w.start !== 'string' || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(w.start.trim())) fail(400, 'Enter the start time as HH:MM, like 03:00'); m.start = w.start.trim().padStart(5, '0'); }
         if ('hours' in w) { if (!Number.isInteger(w.hours) || w.hours < 1 || w.hours > 6) fail(400, 'Choose a window of 1 to 6 hours'); m.hours = w.hours; }
         if ('days' in w) { if (!Array.isArray(w.days) || !w.days.length || !w.days.every(d => Number.isInteger(d) && d >= 1 && d <= 7)) fail(400, 'Choose at least one day'); m.days = [...new Set(w.days)].sort(); }

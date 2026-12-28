@@ -47,7 +47,6 @@ class DesktopLink private constructor(private val ctx: Context) {
                     c.optString("version"), c.getString("tokenHash"), c.optLong("lastSeen"))
             }
         }
-        timer.scheduleWithFixedDelay({ acknowledgements.expire() }, 250, 250, TimeUnit.MILLISECONDS)
     }
     @Synchronized fun issueCode(): JSONObject = pairing.issue()
     @Synchronized private fun save() {
@@ -148,6 +147,8 @@ class DesktopLink private constructor(private val ctx: Context) {
         val futures = ids.map { computer ->
             val stream = streams.getValue(computer); val id = "a-${UUID.randomUUID()}"
             val future = acknowledgements.add(id, computer)
+            // One wake-up when this action would expire, instead of polling four times a second for good.
+            timer.schedule({ acknowledgements.expire() }, DesktopCore.ACK_TIMEOUT_MS + 50, TimeUnit.MILLISECONDS)
             val wire = JSONObject(action.toString()).apply { remove("computer") }
             if (!stream.queue.offer(JSONObject().put("type", "action").put("id", id).put("action", wire)))
                 acknowledgements.ack(id, computer, "Computer action queue is full")

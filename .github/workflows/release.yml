@@ -110,6 +110,8 @@ jobs:
       # here. Both do nothing yet if the Desktop workflow hasn't uploaded its archives; it starts
       # them again when it has.
       - name: Update the website and prepare the docs branch
+        # The website belongs to the original project; a fork has none to update.
+        if: github.repository == 'sudiptacmd/homedroid'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

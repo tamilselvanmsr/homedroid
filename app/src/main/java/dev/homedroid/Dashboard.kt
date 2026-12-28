@@ -267,10 +267,10 @@ class Dashboard(private val ctx: Context) {
         val headers = SECURITY_HEADERS + mapOf("ETag" to etag, "Cache-Control" to "no-cache", "Vary" to "Accept-Encoding")
         if (r.headers["if-none-match"] == etag) return Response(304, ByteArray(0), "text/html; charset=utf-8", headers)
         val gzip = r.headers["accept-encoding"].orEmpty().contains("gzip")
-        return Response(
-            200, if (gzip) pageGzip else pageRaw, "text/html; charset=utf-8",
-            if (gzip) headers + ("Content-Encoding" to "gzip") else headers,
-        )
+        val type = "text/html; charset=utf-8"
+        if (gzip) return Response(200, pageGzip, type, headers + ("Content-Encoding" to "gzip"))
+        // Every browser takes gzip; for the rest, unpack while sending rather than keep 1.4 MB around.
+        return Response(200, ByteArray(0), type, headers, stream = { out -> java.util.zip.GZIPInputStream(pageGzip.inputStream()).use { it.copyTo(out) } })
     }
 
     /** Third-party files (xterm.js), gzipped once; the page asks for them with a version, so cache them long. */
@@ -301,11 +301,10 @@ class Dashboard(private val ctx: Context) {
         return Response(200, bytes, "image/png", mapOf("Cache-Control" to "max-age=86400"))
     }
 
-    private val pageRaw by lazy { ctx.assets.open("dashboard.html").use { it.readBytes() } }
     private val sharePage by lazy { ctx.assets.open("direct-share.html").use { it.readBytes() } }
     private val shareScript by lazy { ctx.assets.open("direct-share.js").use { it.readBytes() } }
     private val pageGzip by lazy {
-        java.io.ByteArrayOutputStream().also { out -> java.util.zip.GZIPOutputStream(out).use { it.write(pageRaw) } }.toByteArray()
+        java.io.ByteArrayOutputStream().also { out -> java.util.zip.GZIPOutputStream(out).use { z -> ctx.assets.open("dashboard.html").use { it.copyTo(z) } } }.toByteArray()
     }
 
     /** The API itself; [peer] is set when another phone in the cluster sent the request. */
@@ -702,6 +701,17 @@ class Dashboard(private val ctx: Context) {
         for (list in listOf(core, catalog)) for (i in 0 until list.length()) {
             val m = list.getJSONObject(i)
             resources[m.getString("id")]?.let { m.put("resources", it.json()) }
+        }
+        // And what each running one uses now (measured in the background, see [ModuleMemory]).
+        val memory = ModuleMemory.current(ServerService.supervisor?.daemons.orEmpty())
+        fun memoryMb(services: List<String>) = services.filter { daemon(it)?.state == Supervisor.State.RUNNING }
+            .mapNotNull(memory::get).takeIf { it.isNotEmpty() }?.let { (it.sum() + 512) / 1024 }
+        val coreServices = CORE.associate { it.id to it.service }
+        for (i in 0 until core.length()) core.getJSONObject(i).let { m ->
+            coreServices[m.getString("id")]?.let { s -> memoryMb(listOf(s))?.let { m.put("memoryMb", it) } }
+        }
+        for (i in 0 until catalog.length()) catalog.getJSONObject(i).let { m ->
+            m.optJSONArray("services")?.let { a -> memoryMb((0 until a.length()).map(a::getString))?.let { m.put("memoryMb", it) } }
         }
         return JSONObject().put("core", core).put("apps", catalog).put("job", job())
             .put("updateChecking", AppUpdates.checking)

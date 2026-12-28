@@ -1,0 +1,41 @@
+name: App library updates
+
+# Module versions are pinned in apps.json, so without a nudge they go stale between releases. Once a
+# week this looks for newer images and puts the same-major ones on the "catalog-updates" branch.
+# Nothing reaches a phone from here: someone reads the notes, merges the branch and builds a release.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      majors:
+        description: Also take new major versions (read their release notes first)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog-updates
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Look for newer images
+        run: node tools/catalog-updates.mjs --write ${{ inputs.majors && '--majors' || '' }}
+      - name: Test the changed catalog
+        run: node --test tests/*.test.cjs
+      - name: Put updates on the catalog-updates branch
+        run: |
+          if git diff --quiet; then echo "Everything is current." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update app library images" app/src/main/assets/apps.json
+          git push --force origin HEAD:refs/heads/catalog-updates
+          echo "[Review and merge the updates]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...catalog-updates)" >> "$GITHUB_STEP_SUMMARY"

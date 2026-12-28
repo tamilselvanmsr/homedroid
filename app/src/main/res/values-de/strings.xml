@@ -333,6 +333,8 @@
     <string name="settings_app_auto_body">Installiert eine neue Homedroid-Version selbstständig. Erfordert die Option darüber.</string>
     <string name="settings_modules_auto">Module automatisch aktualisieren</string>
     <string name="settings_modules_auto_body">Einmal täglich im Zeitfenster unten, wenn Updates verfügbar sind</string>
+    <string name="settings_modules_major">Auch neue Hauptversionen installieren</string>
+    <string name="settings_modules_major_body">Eine neue Hauptversion kann die Daten eines Moduls dauerhaft ändern. Wenn aus, wartet sie, bis du auf „Aktualisieren“ tippst.</string>
     <string name="settings_modules_window">Update-Zeitfenster</string>
     <string name="settings_modules_window_value">%1$s für %2$d Std.</string>
     <string name="settings_modules_window_sheet_body">Updates starten nur zu diesen Zeiten. Die Dienste pausieren kurz, während sie aktualisiert werden.</string>
@@ -653,7 +655,7 @@
     <string name="disclosure_nearby_wifi_title">WLAN-Geräte in der Nähe</string>
     <string name="disclosure_nearby_wifi_body">Der WLAN-Repeater braucht diese Berechtigung, um einen Hotspot auf diesem Handy zu erstellen und zu verwalten. Sie wird nicht verwendet, um deinen Standort zu ermitteln oder dich zu verfolgen. Nichts wird irgendwohin gesendet. Als Nächstes fragt Android nach. Du kannst den Repeater jederzeit ausschalten oder die Berechtigung in den Android-Einstellungen widerrufen.</string>
     <string name="disclosure_install_updates_title">Homedroid-Updates installieren</string>
-    <string name="disclosure_install_updates_body">Um Homedroid über sein Dashboard zu aktualisieren, muss in Android „Unbekannte Apps installieren“ für Homedroid eingeschaltet sein. Homedroid nutzt das nur, um seine eigenen Updates zu installieren; diese werden anhand der SHA256SUMS des Releases geprüft und müssen mit demselben Schlüssel wie diese App signiert sein. Es installiert nichts anderes, und Android bittet dich weiterhin, jedes Update zu bestätigen. Als Nächstes öffnet Android seine Einstellungen. Du kannst es dort jederzeit ausschalten.</string>
+    <string name="disclosure_install_updates_body">Um Homedroid über sein Dashboard zu aktualisieren, muss in Android „Unbekannte Apps installieren“ für Homedroid eingeschaltet sein. Homedroid nutzt das nur, um seine eigenen Updates zu installieren; diese werden anhand der SHA256SUMS des Releases geprüft und müssen mit demselben Schlüssel wie diese App signiert sein. Es installiert nichts anderes, und neue Versionen installiert es selbstständig, solange du das nicht in den Einstellungen ausschaltest; Android kann trotzdem um Bestätigung bitten. Als Nächstes öffnet Android seine Einstellungen. Du kannst es dort jederzeit ausschalten.</string>
     <string name="update_allow_notification_title">Homedroid-Updates erlauben</string>
     <string name="update_allow_notification_text">Tippen, um den Grund zu lesen und die Android-Einstellung zu öffnen</string>
     <string name="apps_custom_not_isolated">Eigenes Image: nicht wie bei Docker isoliert. Es läuft mit den Zugriffsrechten von Homedroid, einschließlich des gemeinsamen Speichers, den Homedroid erreicht. Führe nur Images aus, denen du vertraust.</string>

@@ -68,6 +68,8 @@ class UpdaterCoreTest {
         assertNull(UpdaterCore.autoInstallRefusal("1.4.0", "1.3.0", sums, apk))
         assertNotNull(UpdaterCore.autoInstallRefusal("1.4.0", "1.3.0", null, apk))
         assertNotNull(UpdaterCore.autoInstallRefusal("1.4.0", "1.3.0", "", apk))
+        assertNotNull("a stable install isn't moved to a beta", UpdaterCore.autoInstallRefusal("1.4.0-beta", "1.3.0", sums, apk))
+        assertNull(UpdaterCore.autoInstallRefusal("1.4.0-beta", "1.3.0-beta", sums, apk))
         assertNotNull(UpdaterCore.autoInstallRefusal("1.4.0", "1.3.0", sums, null))
         assertNotNull("same version", UpdaterCore.autoInstallRefusal("1.3.0", "1.3.0", sums, apk))
         assertNotNull("older release", UpdaterCore.autoInstallRefusal("1.2.9", "1.3.0", sums, apk))

@@ -36,6 +36,15 @@ deck and a wireless webcam through Homedroid Desktop. Free software, built by Su
 *Phone screenshots are from an emulator. Dashboard screenshots use the actual dashboard with
 mock API data, not hardware benchmarks. Last updated: 26 December 2026.*
 
+## About this fork
+
+This is [tamilselvanmsr/homedroid](https://github.com/tamilselvanmsr/homedroid), a fork of
+[sudiptacmd/homedroid](https://github.com/sudiptacmd/homedroid). Version **2.2.0** adds Immich 4, automatic updates that are on by
+default, live memory use on module cards and lower memory use; see its [release notes](docs/releases/v2.2.0.md). The download links
+below are the original project's. The fork's APKs come from its own [releases](https://github.com/tamilselvanmsr/homedroid/releases)
+and are signed with a different key, so neither can be installed over the other: back up your modules first
+([Module backups](#module-backups-and-restore)), and see [Build your own APK](#build-your-own-apk).
+
 ## What’s new
 
 **2.1.1** keeps the dashboard answering when a device on your network holds many slow connections open, and fixes modules losing
@@ -860,16 +869,20 @@ updating the module you depend on does not restart the one that waits.
 
 ## Automatic updates
 
-Both are off by default, under **Settings → App updates** (dashboard or phone).
+On by default, except new major versions; turn any of it off under **Settings → App updates** (dashboard or phone). A choice you
+already made is kept.
 
 - **Install app updates without asking** (Android 12+) lets Homedroid install its own update without Android's confirmation
   screen, and **Check for app updates daily** then installs a new version by itself. Android applies this only when Homedroid
   installed the version being replaced and the update is signed with the same key; otherwise it still asks, and the dashboard
   says "Confirm the update on the phone". Homedroid never installs a downgrade, a differently signed APK, or a release without a
-  matching `SHA256SUMS`. Leave both off to approve every update yourself.
+  matching `SHA256SUMS`, and never moves a stable version to a beta by itself. Turn both off to approve every update yourself.
 - **Update modules automatically** runs the normal update check once a day inside a window you choose (a start time, 1 to 6 hours,
   and the days). If installed modules are outdated, it runs **Update all**. It waits while another job runs or the server is
-  stopped, and it skips Alpine package updates that still need your confirmation.
+  stopped, the phone is too hot, below 30% and not charging, or has less than 2 GB free, and it skips Alpine package updates that
+  still need your confirmation. Your own containers are never updated by themselves.
+- **Also install new major versions** is off. A new major version (Immich 3 to 4, say) can change a module's data so that the older
+  version can't read it any more, so it waits until you press **Update** on its card. Make a backup first.
 
 ## Port forwarding
 
@@ -970,7 +983,7 @@ You can say **Not now** and keep using everything else. See [docs/permissions.md
 for every permission, what uses it and how to avoid granting it. If Google Play Protect warns about a
 sideloaded build, see [docs/guides/play-protect.md](docs/guides/play-protect.md): tap **More details**, then **Install anyway**,
 after checking the APK's `sha256sum` against the release's `SHA256SUMS`. `UPDATE_PACKAGES_WITHOUT_USER_ACTION` is declared for the
-opt-in silent update above and does nothing unless you turn that setting on.
+silent update above and does nothing once you turn that setting off.
 
 <a id="known-limitations"></a>
 
@@ -1094,6 +1107,29 @@ arguments, for example `native/build-ffmpeg.sh arm64-v8a`. To sign with your own
 `keystore.properties.example` to `keystore.properties`; otherwise local builds use the debug
 key and cannot update an official signed release. CI tags such as `v2.1.1` publish signed
 APKs and runtime archives; the Desktop workflow publishes the companion archives.
+
+### Build your own APK
+
+GitHub can build it; nothing to install. In your fork, open **Actions** once and enable workflows.
+
+- **A quick build:** Actions → **Build** → **Run workflow**. The APKs are in the run's `homedroid-apks` file (most phones: `arm64-v8a`).
+- **A release, which phones can update from by themselves:** add a signing key first (below), then create a release with a new tag such
+  as `v2.2.0` under **Releases**. The Release workflow attaches the APKs and `SHA256SUMS`. The tag must match `versionName` in
+  `app/build.gradle.kts`, and each release needs a higher `versionCode`.
+- **The signing key:** make it once on your computer and keep the file and its password safe. Without them no later build can update
+  the app you installed.
+
+  ```sh
+  keytool -genkeypair -v -keystore homedroid.jks -alias homedroid -keyalg RSA -keysize 4096 -validity 10000
+  base64 -w0 homedroid.jks   # macOS: base64 -i homedroid.jks
+  ```
+
+  Under **Settings → Secrets and variables → Actions**, add `HOMEDROID_KEYSTORE_B64` (the base64 text), `HOMEDROID_KEYSTORE_PASSWORD`,
+  `HOMEDROID_KEY_ALIAS` (`homedroid`) and `HOMEDROID_KEY_PASSWORD` (the same password, unless you chose another). Never commit the key.
+- **Newer app library images:** Actions → **App library updates** (also weekly) puts newer versions on the `catalog-updates` branch for
+  you to review. Locally: `node tools/catalog-updates.mjs`.
+
+A build looks for updates in the repository it was built from (`-PupdateRepo=owner/name` changes that).
 
 **Releasing:** download links must never point at files that don't exist yet, so the docs move
 to a release only after it is complete (four APKs, `SHA256SUMS` and the four desktop archives).

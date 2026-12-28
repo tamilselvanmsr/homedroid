@@ -46,6 +46,7 @@ class SettingsActivity : MobileActivity() {
     private lateinit var appSilent: MobileUi.SwitchRow
     private lateinit var appAuto: MobileUi.SwitchRow
     private lateinit var modulesAuto: MobileUi.SwitchRow
+    private lateinit var modulesMajor: MobileUi.SwitchRow
     private lateinit var modulesWindow: MobileUi.ListRow
     private lateinit var modulesDays: MobileUi.ListRow
 
@@ -223,7 +224,7 @@ class SettingsActivity : MobileActivity() {
         // About
         val about = design.group(page, getString(R.string.settings_about))
         about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), getString(R.string.settings_updates_body), Trailing.External) { DashboardActivity.open(this, "settings") }.view)
-        // Automatic updates are opt-in and off by default; the app ones exist from Android 12.
+        // Automatic updates are on until turned off here; the app ones exist from Android 12.
         appSilent = design.switchRow(Icon.Download, getString(R.string.settings_app_silent), getString(R.string.settings_app_silent_body), cfg.appSilentInstall) {
             cfg.appSilentInstall = it
             if (!it) cfg.appAutoUpdate = false
@@ -232,7 +233,7 @@ class SettingsActivity : MobileActivity() {
         appAuto = design.switchRow(Icon.Refresh, getString(R.string.settings_app_auto), getString(R.string.settings_app_auto_body), cfg.appAutoUpdate) { cfg.appAutoUpdate = it }
         if (UpdaterCore.silentSupported(Build.VERSION.SDK_INT)) { about.item(appSilent.view); about.item(appAuto.view) }
         modulesAuto = design.switchRow(Icon.Refresh, getString(R.string.settings_modules_auto), getString(R.string.settings_modules_auto_body), cfg.modulesAutoUpdate.enabled) {
-            cfg.modulesAutoUpdate = cfg.modulesAutoUpdate.let { s -> AutoUpdateCore.Schedule(it, s.startMinute, s.hours, s.days) }
+            cfg.modulesAutoUpdate = cfg.modulesAutoUpdate.copy(enabled = it)
             bind()
         }
         about.item(modulesAuto.view)
@@ -240,6 +241,10 @@ class SettingsActivity : MobileActivity() {
         about.item(modulesWindow.view)
         modulesDays = design.listRow(Icon.Calendar, getString(R.string.settings_modules_days), null) { editUpdateDays() }
         about.item(modulesDays.view)
+        modulesMajor = design.switchRow(Icon.Tune, getString(R.string.settings_modules_major), getString(R.string.settings_modules_major_body), cfg.modulesAutoUpdate.major) {
+            cfg.modulesAutoUpdate = cfg.modulesAutoUpdate.copy(major = it)
+        }
+        about.item(modulesMajor.view)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         page.addView(design.text(getString(R.string.settings_version, version), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
             gravity = android.view.Gravity.CENTER
@@ -270,6 +275,8 @@ class SettingsActivity : MobileActivity() {
         modulesDays.setValue(daysLabel(window.days))
         modulesWindow.setVisible(window.enabled)
         modulesDays.setVisible(window.enabled)
+        modulesMajor.set(window.major, animate = false)
+        modulesMajor.row.setVisible(window.enabled)
         ssh.set(cfg.sshEnabled, animate = false)
         ssh.row.setSupporting(getString(R.string.settings_ssh_support, cfg.sshPort))
         sshPort.setValue(cfg.sshPort.toString())
@@ -467,7 +474,7 @@ class SettingsActivity : MobileActivity() {
             val length = hours.value.trim().toIntOrNull()
             if (minute == null) { start.error(getString(R.string.settings_modules_start_error)); return@save false }
             if (length == null || !AutoUpdateCore.validHours(length)) { hours.error(getString(R.string.settings_modules_hours_error)); return@save false }
-            cfg.modulesAutoUpdate = AutoUpdateCore.Schedule(now.enabled, minute, length, now.days)
+            cfg.modulesAutoUpdate = now.copy(startMinute = minute, hours = length)
             design.snackbar(getString(R.string.settings_modules_window_saved))
             bind(); true
         }
@@ -478,7 +485,7 @@ class SettingsActivity : MobileActivity() {
         val presets = dayPresets
         val days = cfg.modulesAutoUpdate.days
         design.choose(getString(R.string.settings_modules_days), presets.map { it.second to null }, presets.indexOfFirst { it.first == days }) { i ->
-            cfg.modulesAutoUpdate = cfg.modulesAutoUpdate.let { s -> AutoUpdateCore.Schedule(s.enabled, s.startMinute, s.hours, presets[i].first) }
+            cfg.modulesAutoUpdate = cfg.modulesAutoUpdate.copy(days = presets[i].first)
             bind()
         }
     }

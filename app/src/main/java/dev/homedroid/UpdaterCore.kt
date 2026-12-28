@@ -72,6 +72,10 @@ object UpdaterCore {
     const val SILENT_MIN_SDK = 31
     const val CHECK_EVERY_MS = 24 * 3600_000L
 
+    /** Both on unless the user turned them off. A saved choice always wins; an install Android won't do silently still asks. */
+    const val DEFAULT_SILENT = true
+    const val DEFAULT_AUTO = true
+
     /** Whether to ask Android to skip its confirmation: only when the user turned the setting on, and only where it exists. */
     fun requestSilent(sdk: Int, setting: Boolean) = setting && sdk >= SILENT_MIN_SDK
 
@@ -90,6 +94,8 @@ object UpdaterCore {
         apkUrl.isNullOrEmpty() -> "The latest release has no APK for this phone"
         !newer(latest, installed) -> "The latest release isn't newer than the installed version"
         sumsUrl.isNullOrEmpty() -> "The latest release has no SHA256SUMS"
+        // A stable install is never moved to a beta by itself; a beta install follows betas.
+        '-' in latest && '-' !in installed -> "The latest release is a pre-release"
         else -> null
     }
 

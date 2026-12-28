@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v0.4.1-beta to build signed APKs and publish them as a GitHub release.
+# Push a tag like v2.2.1 (or v2.2.1-beta) to build signed APKs and publish them as a GitHub release.
+# The app's version comes from the tag, so nothing else has to be changed first.
 on:
   push:
     tags: ["v*"]
@@ -19,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      HOMEDROID_KEYSTORE_PASSWORD: ${{ secrets.HOMEDROID_KEYSTORE_PASSWORD }}
+      HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS || 'homedroid' }}
+      HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD || secrets.HOMEDROID_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -28,6 +32,30 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
+      # Before the long builds: a missing or mistyped signing secret is the usual reason a first release fails.
+      - name: Check the signing key
+        env:
+          HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
+        run: |
+          fail() { echo "::error::$1 See \"Build your own APK\" in the README."; exit 1; }
+          trap 'rm -f "$RUNNER_TEMP/check.jks"' EXIT
+          [ -n "$HOMEDROID_KEYSTORE_B64" ] || fail "The secret HOMEDROID_KEYSTORE_B64 is missing."
+          [ -n "$HOMEDROID_KEYSTORE_PASSWORD" ] || fail "The secret HOMEDROID_KEYSTORE_PASSWORD is missing."
+          echo "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/check.jks" || fail "HOMEDROID_KEYSTORE_B64 is not base64 text."
+          keytool -list -keystore "$RUNNER_TEMP/check.jks" -storepass:env HOMEDROID_KEYSTORE_PASSWORD -alias "$HOMEDROID_KEY_ALIAS" > /dev/null \
+            || fail "The keystore can't be opened: check HOMEDROID_KEYSTORE_PASSWORD, and HOMEDROID_KEY_ALIAS if you set it."
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+
+      # The app compares its own version with the release's tag to find updates. If they differed, it
+      # would install the same release again every day.
+      - name: Take the app version from the tag
+        run: |
+          node tools/release-docs.mjs "$TAG" --app
+          grep -E 'version(Code|Name) =' app/build.gradle.kts
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
@@ -61,19 +89,11 @@ jobs:
       - name: Build signed APKs
         env:
           HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
-          HOMEDROID_KEYSTORE_PASSWORD: ${{ secrets.HOMEDROID_KEYSTORE_PASSWORD }}
-          HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS }}
-          HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD }}
         run: |
-          test -n "$HOMEDROID_KEYSTORE_B64" || { echo "signing secrets are missing" >&2; exit 1; }
           echo "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export HOMEDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
           ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
           rm -f "$RUNNER_TEMP/release.jks"
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 24
 
       - name: Check dashboard behavior
         run: |
@@ -98,12 +118,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="docs/releases/$TAG.md"
-          [ -f "$notes" ] || notes=/dev/null
+          # Without written notes, GitHub lists what changed since the last release.
+          if [ -f "$notes" ]; then text=(--notes-file "$notes"); else text=(--generate-notes); fi
           pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
           else
-            gh release create "$TAG" dist/* --title "Homedroid ${TAG#v}" --notes-file "$notes" $pre
+            gh release create "$TAG" dist/* --title "Homedroid ${TAG#v}" "${text[@]}" $pre
           fi
 
       # A release created with GITHUB_TOKEN doesn't start "on: release" workflows, so start these

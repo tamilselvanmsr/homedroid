@@ -1112,20 +1112,35 @@ APKs and runtime archives; the Desktop workflow publishes the companion archives
 
 GitHub can build it; nothing to install. In your fork, open **Actions** once and enable workflows.
 
-- **A quick build:** Actions → **Build** → **Run workflow**. The APKs are in the run's `homedroid-apks` file (most phones: `arm64-v8a`).
-- **A release, which phones can update from by themselves:** add a signing key first (below), then create a release with a new tag such
-  as `v2.2.0` under **Releases**. The Release workflow attaches the APKs and `SHA256SUMS`. The tag must match `versionName` in
-  `app/build.gradle.kts`, and each release needs a higher `versionCode`.
+- **A quick build:** Actions → **Build** → **Run workflow** (it also runs on every push to `main`). The run's page offers
+  `homedroid-<version>-arm64-v8a.apk`, right for most phones, as a plain APK, and `homedroid-other-apks` with the rest.
+- **A release, which phones can update from by themselves:** add a signing key first (below), then push a tag:
+
+  ```sh
+  git tag v2.2.1
+  git push origin v2.2.1
+  ```
+
+  The Release workflow takes the app's version from the tag, builds signed APKs and publishes them with `SHA256SUMS`. Use a higher
+  number each time. Quick builds keep the version in `app/build.gradle.kts`; `node tools/release-docs.mjs 2.2.1 --app` raises it there,
+  so they can install over that release too. For your own notes, add `docs/releases/v2.2.1.md` before tagging; otherwise GitHub lists the changes.
 - **The signing key:** make it once on your computer and keep the file and its password safe. Without them no later build can update
-  the app you installed.
+  the app you installed. `keytool` comes with any JDK.
 
   ```sh
   keytool -genkeypair -v -keystore homedroid.jks -alias homedroid -keyalg RSA -keysize 4096 -validity 10000
   base64 -w0 homedroid.jks   # macOS: base64 -i homedroid.jks
   ```
 
-  Under **Settings → Secrets and variables → Actions**, add `HOMEDROID_KEYSTORE_B64` (the base64 text), `HOMEDROID_KEYSTORE_PASSWORD`,
-  `HOMEDROID_KEY_ALIAS` (`homedroid`) and `HOMEDROID_KEY_PASSWORD` (the same password, unless you chose another). Never commit the key.
+  On Windows, this puts the base64 text on the clipboard (PowerShell):
+
+  ```powershell
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\homedroid.jks")) | Set-Clipboard
+  ```
+
+  Under **Settings → Secrets and variables → Actions**, add `HOMEDROID_KEYSTORE_B64` (the base64 text) and
+  `HOMEDROID_KEYSTORE_PASSWORD`. Only if they differ, also add `HOMEDROID_KEY_ALIAS` (default `homedroid`) and
+  `HOMEDROID_KEY_PASSWORD` (default: the same password). Never commit the key.
 - **Newer app library images:** Actions → **App library updates** (also weekly) puts newer versions on the `catalog-updates` branch for
   you to review. Locally: `node tools/catalog-updates.mjs`.
 

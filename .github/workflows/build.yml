@@ -99,8 +99,8 @@ jobs:
         env:
           HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
           HOMEDROID_KEYSTORE_PASSWORD: ${{ secrets.HOMEDROID_KEYSTORE_PASSWORD }}
-          HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS }}
-          HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD }}
+          HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS || 'homedroid' }}
+          HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD || secrets.HOMEDROID_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$HOMEDROID_KEYSTORE_B64" ]; then
             trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
@@ -112,7 +112,33 @@ jobs:
           fi
           ./gradlew assembleRelease
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      # The build makes an x86_64 APK either way; without x86_64 servers in it, it isn't worth offering.
+      - name: Name the APKs
+        run: |
+          version=$(sed -nE 's/^ *versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)
+          mkdir -p dist/other
+          for apk in app/build/outputs/apk/release/app-*-release.apk; do
+            abi=$(basename "$apk" | sed -E 's/^app-(.*)-release\.apk$/\1/')
+            case "$abi" in
+              arm64-v8a) to=dist ;;
+              x86_64) case " $ABIS " in *" x86_64 "*) to=dist/other ;; *) continue ;; esac ;;
+              *) to=dist/other ;;
+            esac
+            cp "$apk" "$to/homedroid-$version-$abi.apk"
+          done
+          ls -lR dist
+
+      # Most phones need only this one: it downloads as the APK itself, not in a zip.
+      - name: Upload the arm64 APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: homedroid-apks
-          path: app/build/outputs/apk/release/*.apk
+          path: dist/homedroid-*-arm64-v8a.apk
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload the other APKs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: homedroid-other-apks
+          path: dist/other/*.apk
+          if-no-files-found: error
